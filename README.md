@@ -1,3 +1,45 @@
+# ARNIQA for astronomical images (DECam DR10)
+
+**This is a fork of [ARNIQA](https://github.com/miccunifi/ARNIQA)** (Agnolucci et al., WACV 2024). I adapted the self-supervised image-quality model to astronomical survey images from the Dark Energy Camera (DECam), during my deep learning research internship with the University of Wyoming (Dec 2023 – May 2024).
+
+The original authors' README follows [below](#arniqa-wacv-2024-oral). All credit for ARNIQA goes to them, and the original [CC BY-NC 4.0 license](LICENSE) applies.
+
+## My contributions
+
+| Change | Where |
+|---|---|
+| **DECam dataset.** Reads DECam DR10 exposures from FITS files (`astropy`), one CCD (HDU) at a time. It subtracts the sky brightness (`SKYBRITE` header) before distorting the image and adds it back after, takes random 1024×1024 crops, and pairs two different exposures distorted identically, as ARNIQA's training requires. | [`data/dataset_decam.py`](data/dataset_decam.py) |
+| **Astronomy distortion model.** Replaces ARNIQA's 24 natural-image distortions (colour, JPEG and so on) with 5 that make sense for telescope images: white noise, Gaussian blur, motion blur (random angle), pixelation and non-eccentricity patches. | [`utils/utils_data.py`](utils/utils_data.py) (`get_decam_distortions_composition`, `distort_decam_images`) |
+| **Visual checks.** Plotting of FITS images and their distorted versions with ZScale normalization, and background estimation with `photutils`. | [`utils/utils_data.py`](utils/utils_data.py), [`data/testing.ipynb`](data/testing.ipynb) |
+| **Data index.** The list of DECam DR10 files and HDU numbers used for training. The paths point to the Legacy Survey data on NERSC. | [`data/ref_images.csv`](data/ref_images.csv), [`data/hdu_numbers.csv`](data/hdu_numbers.csv) |
+| **Training on NERSC.** Pre-training of the ARNIQA encoder on DECam images on the NERSC supercomputer, tracked in 53 Weights & Biases runs. | [`main.py`](main.py), [`train.py`](train.py), [`config.yaml`](config.yaml) |
+
+<!-- TODO(Salma): add a link to a public W&B report of the training runs, if you can share one. -->
+
+### Related publication
+
+The research project of the same internship led to the paper *A Semi-Supervised Learning Method for the Identification of Bad Exposures in Large Imaging Surveys* (Yufeng Luo et al., including Salma Borchani), published in the Open Journal of Astrophysics: [arXiv:2507.12784](https://arxiv.org/abs/2507.12784). The method in the paper uses a DINOv2 Vision Transformer with a k-nearest-neighbour classifier, not the ARNIQA model in this repository.
+
+### Train on DECam images
+
+This needs access to the Legacy Survey DR10 images on NERSC (the paths in `data/ref_images.csv`). Install the dependencies as in the [original instructions](#installation), then run:
+
+```sh
+python main.py --config config.yaml
+```
+
+The DECam options are in `config.yaml` under `training.data.decam`, and each can be overridden on the command line:
+
+```sh
+python main.py --config config.yaml \
+    --training.data.decam.ref_images_csv data/ref_images.csv \
+    --training.data.decam.max_images 5000
+```
+
+Set `logging.wandb.project` and `logging.wandb.entity` to your own W&B project, or `logging.use_wandb` to `false`.
+
+---
+
 # ARNIQA (WACV 2024 Oral)
 
 ### Learning Distortion Manifold for Image Quality Assessment
