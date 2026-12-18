@@ -10,6 +10,7 @@ from astropy.io import fits
 from astropy.table import Table
 import os
 from torchvision import transforms
+from utils.utils import PROJECT_ROOT
 from utils.utils_data import distort_decam_images, get_distortion_names,get_decam_distortions_composition,li_distort,li_distort_names
 
 class DECAMDataset(Dataset):
@@ -22,6 +23,11 @@ class DECAMDataset(Dataset):
         max_distortions (int): maximum number of distortions to apply to the images
         num_levels (int): number of levels of distortion to apply to the images
         pristine_prob (float): probability of not distorting the images
+        ref_images_csv (string): CSV listing the FITS files to use (column 'ref_images').
+            Relative paths are resolved from the project root.
+        hdu_numbers_csv (string): CSV with the HDU (CCD) number of each row of ref_images_csv
+            (column 'hdu_numbers'). Relative paths are resolved from the project root.
+        max_images (int): use only the first max_images rows of the two CSV files
 
     Returns:
         dictionary with keys:
@@ -38,19 +44,22 @@ class DECAMDataset(Dataset):
                  patch_size: int = 224,
                  max_distortions: int = 2,
                  num_levels: int = 5,
-                 pristine_prob: float = 0.05):
+                 pristine_prob: float = 0.05,
+                 ref_images_csv: str = "data/ref_images.csv",
+                 hdu_numbers_csv: str = "data/hdu_numbers.csv",
+                 max_images: int = 1000):
 
-        # Convert paths to Path objects
-        ref_images_csv_path = "/global/homes/s/salmab/ARNIQA/data/ref_images.csv"
+        # Resolve the CSV paths (relative paths are relative to the project root)
+        ref_images_csv_path = PROJECT_ROOT / ref_images_csv
+        hdu_numbers_csv_path = PROJECT_ROOT / hdu_numbers_csv
         ref_images = pd.read_csv(ref_images_csv_path)
-        hdu_numbers_csv_path = "/global/homes/s/salmab/ARNIQA/data/hdu_numbers.csv"
         hdu_numbers = pd.read_csv(hdu_numbers_csv_path)
-     
+
         ref_images = ref_images['ref_images'].tolist()
         hdu_numbers = hdu_numbers['hdu_numbers'].tolist()
 
-        self.ref_images = [Path(path) for path in ref_images[:1000]]
-        self.hdu_numbers = [hdu for hdu in hdu_numbers[:1000]]
+        self.ref_images = [Path(path) for path in ref_images[:max_images]]
+        self.hdu_numbers = [hdu for hdu in hdu_numbers[:max_images]]
 
         self.patch_size = patch_size
         self.max_distortions = max_distortions

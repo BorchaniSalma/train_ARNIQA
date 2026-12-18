@@ -19,6 +19,10 @@ training:
     max_distortions: 4  # maximum number of distortions to apply. Must be in the range [0, 7]
     num_levels: 5   # number of distortion levels to consider. Must be in the range [1, 5]
     pristine_prob: 0.05   # probability of not distorting images during training
+    decam:
+      ref_images_csv: data/ref_images.csv   # FITS files to train on (paths on NERSC); relative to the project root
+      hdu_numbers_csv: data/hdu_numbers.csv   # HDU (CCD) number for each row of ref_images_csv
+      max_images: 1000   # use only the first N rows
 
   optimizer:
     name: SGD   # optimizer name

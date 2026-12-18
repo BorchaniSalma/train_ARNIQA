@@ -46,7 +46,10 @@ def main():
                                     patch_size=args.training.data.patch_size,
                                     max_distortions=args.training.data.max_distortions,
                                     num_levels=args.training.data.num_levels,
-                                    pristine_prob=args.training.data.pristine_prob)
+                                    pristine_prob=args.training.data.pristine_prob,
+                                    ref_images_csv=args.training.data.decam.ref_images_csv,
+                                    hdu_numbers_csv=args.training.data.decam.hdu_numbers_csv,
+                                    max_images=args.training.data.decam.max_images)
     train_dataloader = DataLoader(train_dataset, batch_size=args.training.batch_size, num_workers=args.training.num_workers,
                                   shuffle=True, pin_memory=True, drop_last=True)
 
