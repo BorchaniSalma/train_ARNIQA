@@ -1,0 +1,36 @@
+# Experiment tracking and run outputs
+wandb/
+mlruns/
+experiments/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Model weights
+*.pth
+*.pt
+*.ckpt
+
+# Secrets
+.env
+.env.*
+
+# Terraform
+*.tfstate*
+.terraform/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
