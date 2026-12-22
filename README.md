@@ -1,5 +1,7 @@
 # ARNIQA for astronomical images (DECam DR10)
 
+[![gitleaks](https://github.com/BorchaniSalma/train_ARNIQA/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/BorchaniSalma/train_ARNIQA/actions/workflows/gitleaks.yml)
+
 **This is a fork of [ARNIQA](https://github.com/miccunifi/ARNIQA)** (Agnolucci et al., WACV 2024). I adapted the self-supervised image-quality model to astronomical survey images from the Dark Energy Camera (DECam), during my deep learning research internship with the University of Wyoming (Dec 2023 – May 2024).
 
 The original authors' README follows [below](#arniqa-wacv-2024-oral). All credit for ARNIQA goes to them, and the original [CC BY-NC 4.0 license](LICENSE) applies.
@@ -37,6 +39,15 @@ python main.py --config config.yaml \
 ```
 
 Set `logging.wandb.project` and `logging.wandb.entity` to your own W&B project, or `logging.use_wandb` to `false`.
+
+### Secret scanning
+
+Every push and pull request is scanned for secrets (such as W&B API keys) with gitleaks, and Dependabot keeps the GitHub Actions up to date. To run the same checks before each commit:
+
+```sh
+pip install pre-commit
+pre-commit install
+```
 
 ---
 
